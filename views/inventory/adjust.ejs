@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adjust Stock | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">RetailMS</a>
+  <a href="/inventory" class="btn btn-outline-light btn-sm">Back</a>
+</nav>
+
+<div class="container mt-4" style="max-width:500px">
+  <h4 class="fw-bold mb-4">
+    <i class="bi bi-boxes me-2 text-warning"></i>Adjust Stock
+  </h4>
+  <p class="text-muted"><%= product.name %> — <%= branchName %></p>
+
+  <!-- Current stock -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body text-center py-4">
+      <div class="text-muted small mb-1">Current Stock</div>
+      <div class="display-4 fw-bold <%= inventory.quantityOnHand <= product.reorderLevel ? 'text-danger' : 'text-success' %>">
+        <%= inventory.quantityOnHand %>
+      </div>
+      <div class="text-muted small">
+        <%= product.unit %>(s) on hand · reorder level: <%= product.reorderLevel %>
+      </div>
+      <% if (inventory.quantityOnHand <= product.reorderLevel) { %>
+        <span class="badge bg-danger mt-2">⚠ Low Stock</span>
+      <% } else { %>
+        <span class="badge bg-success mt-2">✓ Sufficient Stock</span>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Adjustment form -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold pt-3 border-0">
+      <i class="bi bi-pencil-square me-2 text-warning"></i>Stock Adjustment
+    </div>
+    <div class="card-body p-4">
+      <form action="/inventory/adjust" method="POST">
+        <input type="hidden" name="productId" value="<%= product.id %>" />
+        <input type="hidden" name="branchName" value="<%= branchName %>" />
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Adjustment Type <span class="text-danger">*</span>
+          </label>
+          <div class="d-flex gap-2">
+            <div class="form-check flex-fill border rounded p-3 text-center">
+              <input class="form-check-input" type="radio" name="adjustmentType"
+                     value="add" id="typeAdd" checked />
+              <label class="form-check-label d-block" for="typeAdd">
+                <i class="bi bi-plus-circle text-success fs-4 d-block mb-1"></i>
+                <span class="fw-semibold">Add</span>
+              </label>
+            </div>
+            <div class="form-check flex-fill border rounded p-3 text-center">
+              <input class="form-check-input" type="radio" name="adjustmentType"
+                     value="subtract" id="typeSub" />
+              <label class="form-check-label d-block" for="typeSub">
+                <i class="bi bi-dash-circle text-warning fs-4 d-block mb-1"></i>
+                <span class="fw-semibold">Subtract</span>
+              </label>
+            </div>
+            <div class="form-check flex-fill border rounded p-3 text-center">
+              <input class="form-check-input" type="radio" name="adjustmentType"
+                     value="set" id="typeSet" />
+              <label class="form-check-label d-block" for="typeSet">
+                <i class="bi bi-check2-circle text-primary fs-4 d-block mb-1"></i>
+                <span class="fw-semibold">Set</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Quantity <span class="text-danger">*</span>
+          </label>
+          <input type="number" class="form-control form-control-lg text-center"
+                 name="quantity" min="1" required placeholder="0" />
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Reason / Note</label>
+          <textarea class="form-control" name="reason" rows="2"
+                    placeholder="e.g. Received from supplier..."></textarea>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-warning btn-lg fw-semibold">
+            <i class="bi bi-check-circle me-2"></i>Apply Adjustment
+          </button>
+          <a href="/inventory" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

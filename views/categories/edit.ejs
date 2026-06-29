@@ -1,0 +1,45 @@
+<%- include('../layouts/main', { body: `
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-0"><i class="bi bi-pencil me-2 text-primary"></i>Edit Category</h4>
+    <p class="text-muted small mb-0">\${category.name}</p>
+  </div>
+  <a href="/categories" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form action="/categories/\${category.id}?_method=PUT" method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" required value="\${category.name}" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea class="form-control" name="description" rows="3">\${category.description || ''}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Sort Order</label>
+            <input type="number" class="form-control" name="sortOrder" value="\${category.sortOrder}" min="0" />
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Status</label>
+            <select class="form-select" name="isActive">
+              <option value="1" \${category.isActive ? 'selected' : ''}>Active</option>
+              <option value="0" \${!category.isActive ? 'selected' : ''}>Inactive</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="/categories" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+`) %>

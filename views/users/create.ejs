@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Create User | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">RetailMS</a>
+  <a href="/users" class="btn btn-outline-light btn-sm">Back</a>
+</nav>
+
+<div class="container mt-4" style="max-width:650px">
+  <h4 class="fw-bold mb-4">
+    <i class="bi bi-person-plus me-2 text-primary"></i>Create New User
+  </h4>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <form action="/users" method="POST">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">
+              First Name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" name="firstName"
+                   required placeholder="John" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">
+              Last Name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" name="lastName"
+                   required placeholder="Doe" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">
+              Email Address <span class="text-danger">*</span>
+            </label>
+            <input type="email" class="form-control" name="email"
+                   required placeholder="john@example.com" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">Phone</label>
+            <input type="text" class="form-control" name="phone"
+                   placeholder="+256700000000" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">
+              Role <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" name="roleId" required>
+              <option value="">— Select Role —</option>
+              <% roles.forEach(function(r) { %>
+                <option value="<%= r.id %>"><%= r.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">Branch</label>
+            <input type="text" class="form-control" name="branchName"
+                   placeholder="e.g. Main Branch" />
+            <div class="form-text">Leave empty for Directors.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              Password <span class="text-danger">*</span>
+            </label>
+            <input type="password" class="form-control" name="password"
+                   required minlength="8" placeholder="Min. 8 characters" />
+          </div>
+        </div>
+
+        <hr class="my-4" />
+        <div class="d-flex gap-2 justify-content-end">
+          <a href="/users" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-person-check me-1"></i>Create User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

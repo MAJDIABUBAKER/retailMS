@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>New Sale | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">
+    <i class="bi bi-shop-window me-2"></i>RetailMS
+  </a>
+  <a href="/sales" class="btn btn-outline-light btn-sm">Back to Sales</a>
+</nav>
+
+<div class="container-fluid mt-3 px-4">
+  <h4 class="fw-bold mb-3">New Sale — <%= branchName %></h4>
+
+  <% if (!openShift) { %>
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      No open shift. <a href="/cashier" class="alert-link">Open a cashier shift</a> first.
+    </div>
+  <% } %>
+
+  <div class="row g-3">
+
+    <!-- Products -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold pt-3">
+          <i class="bi bi-box-seam me-2 text-primary"></i>Products
+          <input type="text" class="form-control form-control-sm mt-2"
+                 id="productSearch" placeholder="Search products..." />
+        </div>
+        <div class="card-body p-0" style="max-height:420px;overflow-y:auto;">
+          <div class="list-group list-group-flush">
+            <% products.forEach(function(p) { %>
+              <% var inv = p.inventoryRecords && p.inventoryRecords[0]; %>
+              <% var qty = inv ? inv.quantityOnHand : 0; %>
+              <button type="button"
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-3 py-2 product-item <%= qty<=0?'disabled opacity-50':'' %>"
+                data-id="<%= p.id %>"
+                data-name="<%= p.name %>"
+                data-sku="<%= p.sku %>"
+                data-price="<%= p.sellingPrice %>"
+                data-tax="<%= p.taxRate %>"
+                data-stock="<%= qty %>"
+                <%= qty<=0?'disabled':'' %>>
+                <div>
+                  <div class="fw-semibold small"><%= p.name %></div>
+                  <div class="text-muted" style="font-size:.76rem"><code><%= p.sku %></code></div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold text-success small"><%= Number(p.sellingPrice).toFixed(2) %></div>
+                  <span class="badge bg-light text-muted border">Stock: <%= qty %></span>
+                </div>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold pt-3 d-flex justify-content-between">
+          <span><i class="bi bi-cart3 me-2 text-success"></i>Cart</span>
+          <button class="btn btn-sm btn-outline-danger" id="clearCart">Clear</button>
+        </div>
+        <div class="card-body p-0" style="max-height:260px;overflow-y:auto;">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody id="cartBody">
+              <tr id="emptyRow">
+                <td colspan="5" class="text-center text-muted py-3 small">Cart is empty</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-body border-top py-3">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Subtotal</span><span id="subtotalDisplay">0.00</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Discount</span>
+            <input type="number" class="form-control form-control-sm text-end"
+                   id="discountInput" value="0" min="0" style="width:90px" />
+          </div>
+          <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-2">
+            <span>Total</span>
+            <span id="totalDisplay" class="text-primary">0.00</span>
+          </div>
+        </div>
+
+        <div class="card-body border-top pt-2 pb-3">
+          <form action="/sales" method="POST" id="saleForm">
+            <input type="hidden" name="items" id="itemsInput" />
+            <input type="hidden" name="subtotal" id="subtotalInput" />
+            <input type="hidden" name="discountAmount" id="discountAmountInput" />
+            <input type="hidden" name="taxAmount" id="taxAmountInput" />
+
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <input type="text" class="form-control form-control-sm"
+                       name="customerName" placeholder="Customer name" />
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control form-control-sm"
+                       name="customerPhone" placeholder="Phone" />
+              </div>
+              <div class="col-6">
+                <select class="form-select form-select-sm" name="paymentMethod">
+                  <option value="cash">Cash</option>
+                  <option value="card">Card</option>
+                  <option value="mobile_money">Mobile Money</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">Paid</span>
+                  <input type="number" class="form-control" name="amountPaid"
+                         id="amountPaid" min="0" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+              <span class="fw-semibold small">Change</span>
+              <span class="fw-bold text-success" id="changeDisplay">0.00</span>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg fw-bold"
+                      id="submitSale" disabled>
+                <i class="bi bi-check-circle me-2"></i>Complete Sale
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const cart = {};
+
+function getSubtotal() {
+  return Object.values(cart).reduce(function(a,i){ return a + (i.qty * i.price); }, 0);
+}
+function getTax() {
+  return Object.values(cart).reduce(function(a,i){ return a + (i.qty * i.price * (i.tax/100)); }, 0);
+}
+
+function renderCart() {
+  var body = document.getElementById('cartBody');
+  var keys = Object.keys(cart);
+  var discount = parseFloat(document.getElementById('discountInput').value) || 0;
+  var subtotal = getSubtotal();
+  var tax = getTax();
+  var total = Math.max(0, subtotal - discount + tax);
+
+  if (keys.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3 small">Cart is empty</td></tr>';
+    document.getElementById('submitSale').disabled = true;
+  } else {
+    var html = '';
+    keys.forEach(function(pid) {
+      var i = cart[pid];
+      html += '<tr>';
+      html += '<td class="small">' + i.name + '</td>';
+      html += '<td><input type="number" class="form-control form-control-sm" style="width:60px" value="' + i.qty + '" min="1" max="' + i.stock + '" onchange="updateQty(\'' + pid + '\', this.value)" /></td>';
+      html += '<td class="small">' + i.price.toFixed(2) + '</td>';
+      html += '<td class="fw-semibold small">' + i.lineTotal.toFixed(2) + '</td>';
+      html += '<td><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeItem(\'' + pid + '\')"><i class="bi bi-trash"></i></button></td>';
+      html += '</tr>';
+    });
+    body.innerHTML = html;
+    document.getElementById('submitSale').disabled = false;
+  }
+
+  document.getElementById('subtotalDisplay').textContent = subtotal.toFixed(2);
+  document.getElementById('totalDisplay').textContent = total.toFixed(2);
+  document.getElementById('subtotalInput').value = subtotal.toFixed(2);
+  document.getElementById('discountAmountInput').value = discount.toFixed(2);
+  document.getElementById('taxAmountInput').value = tax.toFixed(2);
+  updateChange();
+}
+
+function updateQty(pid, val) {
+  var qty = Math.min(parseInt(val) || 1, cart[pid].stock);
+  cart[pid].qty = qty;
+  cart[pid].lineTotal = qty * cart[pid].price * (1 + cart[pid].tax / 100);
+  renderCart();
+}
+
+function removeItem(pid) {
+  delete cart[pid];
+  renderCart();
+}
+
+function updateChange() {
+  var paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+  var total = parseFloat(document.getElementById('totalDisplay').textContent) || 0;
+  document.getElementById('changeDisplay').textContent = Math.max(0, paid - total).toFixed(2);
+}
+
+document.querySelectorAll('.product-item').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var pid = btn.dataset.id;
+    var price = parseFloat(btn.dataset.price);
+    var tax = parseFloat(btn.dataset.tax) || 0;
+    var stock = parseInt(btn.dataset.stock);
+    if (cart[pid]) {
+      if (cart[pid].qty < stock) cart[pid].qty++;
+    } else {
+      cart[pid] = { name: btn.dataset.name, sku: btn.dataset.sku, price: price, tax: tax, stock: stock, qty: 1, lineTotal: 0 };
+    }
+    cart[pid].lineTotal = cart[pid].qty * price * (1 + tax / 100);
+    renderCart();
+  });
+});
+
+document.getElementById('clearCart').addEventListener('click', function() {
+  Object.keys(cart).forEach(function(k) { delete cart[k]; });
+  renderCart();
+});
+
+document.getElementById('discountInput').addEventListener('input', renderCart);
+document.getElementById('amountPaid').addEventListener('input', updateChange);
+
+document.getElementById('saleForm').addEventListener('submit', function(e) {
+  var items = Object.entries(cart).map(function(entry) {
+    return { productId: entry[0], quantity: entry[1].qty, unitPrice: entry[1].price, discountPct: 0, taxRate: entry[1].tax };
+  });
+  document.getElementById('itemsInput').value = JSON.stringify(items);
+  if (items.length === 0) { e.preventDefault(); alert('Cart is empty.'); }
+});
+
+document.getElementById('productSearch').addEventListener('input', function() {
+  var term = this.value.toLowerCase();
+  document.querySelectorAll('.product-item').forEach(function(btn) {
+    var txt = (btn.dataset.name + ' ' + btn.dataset.sku).toLowerCase();
+    btn.style.display = txt.includes(term) ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

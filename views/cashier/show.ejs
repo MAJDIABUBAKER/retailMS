@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shift Details | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">RetailMS</a>
+  <a href="/cashier" class="btn btn-outline-light btn-sm">Back</a>
+</nav>
+
+<div class="container mt-4" style="max-width:600px">
+  <h4 class="fw-bold mb-4">
+    <i class="bi bi-cash-coin me-2 text-primary"></i>Shift Details
+  </h4>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center pt-3 border-0">
+      <span class="fw-bold">
+        <%= shift.cashier ? shift.cashier.firstName + ' ' + shift.cashier.lastName : '—' %>
+      </span>
+      <span class="badge <%= shift.status==='open' ? 'bg-success' : 'bg-secondary' %> fs-6">
+        <%= shift.status.toUpperCase() %>
+      </span>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="text-muted small">Shift Date</div>
+          <div class="fw-semibold"><%= shift.shiftDate %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Branch</div>
+          <div class="fw-semibold"><%= shift.branchName %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Opening Balance</div>
+          <div class="fw-semibold"><%= Number(shift.openingBalance).toFixed(2) %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Total Sales</div>
+          <div class="fw-semibold text-success"><%= Number(shift.totalSales).toFixed(2) %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Total Refunds</div>
+          <div class="fw-semibold"><%= Number(shift.totalRefunds).toFixed(2) %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Cash In</div>
+          <div class="fw-semibold"><%= Number(shift.cashIn).toFixed(2) %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Cash Out</div>
+          <div class="fw-semibold"><%= Number(shift.cashOut).toFixed(2) %></div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Expected Closing</div>
+          <div class="fw-semibold">
+            <%
+              var expected = parseFloat(shift.openingBalance) +
+                             parseFloat(shift.totalSales) -
+                             parseFloat(shift.totalRefunds) +
+                             parseFloat(shift.cashIn) -
+                             parseFloat(shift.cashOut);
+            %>
+            <%= expected.toFixed(2) %>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted small">Actual Closing</div>
+          <div class="fw-bold fs-5 <%= shift.closingBalance == null ? 'text-muted' : 'text-primary' %>">
+            <%= shift.closingBalance != null ? Number(shift.closingBalance).toFixed(2) : '—' %>
+          </div>
+        </div>
+
+        <% if (shift.closingBalance != null) { %>
+          <div class="col-12">
+            <%
+              var variance = parseFloat(shift.closingBalance) - expected;
+              var cls = variance < 0 ? 'danger' : variance > 0 ? 'warning' : 'success';
+            %>
+            <div class="alert alert-<%= cls %> py-2 mb-0">
+              <strong>Variance:</strong>
+              <%= (variance >= 0 ? '+' : '') + variance.toFixed(2) %>
+              <%= variance === 0 ? '✓ Balanced' : variance < 0 ? '— Shortage' : '— Overage' %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (shift.notes) { %>
+          <div class="col-12">
+            <div class="text-muted small">Notes</div>
+            <div class="p-3 bg-light rounded"><%= shift.notes %></div>
+          </div>
+        <% } %>
+
+        <div class="col-6">
+          <div class="text-muted small">Opened At</div>
+          <div><%= new Date(shift.openedAt).toLocaleString() %></div>
+        </div>
+        <% if (shift.closedAt) { %>
+          <div class="col-6">
+            <div class="text-muted small">Closed At</div>
+            <div><%= new Date(shift.closedAt).toLocaleString() %></div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

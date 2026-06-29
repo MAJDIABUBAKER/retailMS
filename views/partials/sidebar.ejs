@@ -1,0 +1,102 @@
+<% const role = currentUser ? currentUser.roleName : ''; %>
+<% const path = typeof currentPath !== 'undefined' ? currentPath : ''; %>
+
+<nav id="sidebar" class="sidebar bg-dark text-white">
+
+  <div class="sidebar-heading px-3 py-3 text-uppercase text-secondary small fw-bold">
+    <% if (currentUser && currentUser.branchName) { %>
+      <i class="bi bi-building me-1"></i><%= currentUser.branchName %>
+    <% } else { %>
+      <i class="bi bi-globe me-1"></i>All Branches
+    <% } %>
+  </div>
+
+  <ul class="nav flex-column px-2 pb-4">
+
+    <!-- Dashboard – all roles -->
+    <li class="nav-item">
+      <a class="nav-link sidebar-link <%= path === '/dashboard' ? 'active' : '' %>"
+         href="/dashboard">
+        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+      </a>
+    </li>
+
+    <!-- Sales – all roles -->
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/sales">
+        <i class="bi bi-cart3 me-2"></i>Sales
+      </a>
+    </li>
+
+    <!-- Products – Director + Branch Manager -->
+    <% if (role === 'Director' || role === 'Branch Manager') { %>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/products">
+        <i class="bi bi-box-seam me-2"></i>Products
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/categories">
+        <i class="bi bi-tag me-2"></i>Categories
+      </a>
+    </li>
+    <% } %>
+
+    <!-- Inventory – all roles (read) -->
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/inventory">
+        <i class="bi bi-archive me-2"></i>Inventory
+      </a>
+    </li>
+
+    <!-- Procurement – Director + Branch Manager -->
+    <% if (role === 'Director' || role === 'Branch Manager') { %>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/procurements">
+        <i class="bi bi-truck me-2"></i>Procurement
+      </a>
+    </li>
+    <% } %>
+
+    <!-- Cashier Balance – Director + Branch Manager -->
+    <% if (role === 'Director' || role === 'Branch Manager') { %>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/cashier">
+        <i class="bi bi-cash-coin me-2"></i>Cashier Shifts
+      </a>
+    </li>
+    <% } %>
+
+    <!-- Notifications -->
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/notifications">
+        <i class="bi bi-bell me-2"></i>Notifications
+        <% if (unreadCount > 0) { %>
+          <span class="badge bg-danger rounded-pill ms-auto"><%= unreadCount %></span>
+        <% } %>
+      </a>
+    </li>
+
+    <!-- User Management – Director only -->
+    <% if (role === 'Director') { %>
+    <hr class="border-secondary mx-2 my-2" />
+    <div class="px-2 mb-1 text-secondary small text-uppercase">Admin</div>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/users">
+        <i class="bi bi-people me-2"></i>Users
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/roles">
+        <i class="bi bi-shield-lock me-2"></i>Roles
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link sidebar-link" href="/reports">
+        <i class="bi bi-bar-chart-line me-2"></i>Reports
+      </a>
+    </li>
+    <% } %>
+
+  </ul>
+</nav>

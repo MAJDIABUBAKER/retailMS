@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | <%= appName %></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body class="auth-body">
+
+  <div class="auth-wrapper d-flex align-items-center justify-content-center min-vh-100">
+    <div class="auth-card card shadow-lg border-0">
+
+      <!-- Header -->
+      <div class="card-header text-center py-4 bg-primary text-white border-0 rounded-top">
+        <i class="bi bi-shop-window fs-1 mb-2 d-block"></i>
+        <h4 class="mb-0 fw-bold"><%= appName %></h4>
+        <p class="mb-0 small opacity-75">Retail Management System</p>
+      </div>
+
+      <div class="card-body px-4 py-4">
+        <h5 class="card-title text-center mb-4 text-muted">Sign in to your account</h5>
+
+        <!-- Flash messages -->
+        <% if (error && error.length) { %>
+          <% error.forEach(msg => { %>
+            <div class="alert alert-danger d-flex align-items-center py-2" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+              <span><%= msg %></span>
+            </div>
+          <% }) %>
+        <% } %>
+        <% if (success && success.length) { %>
+          <% success.forEach(msg => { %>
+            <div class="alert alert-success d-flex align-items-center py-2" role="alert">
+              <i class="bi bi-check-circle-fill me-2 flex-shrink-0"></i>
+              <span><%= msg %></span>
+            </div>
+          <% }) %>
+        <% } %>
+
+        <!-- Login form -->
+        <form action="/auth/login" method="POST" novalidate>
+
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+              <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                      title="Show/hide password">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="card-footer text-center text-muted small py-3 border-0 rounded-bottom">
+        &copy; <%= new Date().getFullYear() %> <%= appName %>. All rights reserved.
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function () {
+      const pwd  = document.getElementById('password');
+      const icon = document.getElementById('eyeIcon');
+      const show = pwd.type === 'password';
+      pwd.type   = show ? 'text' : 'password';
+      icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+  </script>
+</body>
+</html>

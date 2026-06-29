@@ -1,0 +1,54 @@
+/* ─────────────────────────────────────────────
+   RetailMS – Auth Pages Stylesheet
+   ───────────────────────────────────────────── */
+
+body.auth-body {
+  background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+  min-height: 100vh;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.auth-card .card-header {
+  border-radius: 0 !important;
+}
+
+.auth-card .card-footer {
+  background: #f8f9fa;
+}
+
+.auth-body .input-group-text {
+  background: #f8f9fa;
+  border-right: none;
+  color: #6c757d;
+}
+
+.auth-body .form-control {
+  border-left: none;
+}
+
+.auth-body .form-control:focus {
+  box-shadow: none;
+  border-color: #dee2e6;
+}
+
+.auth-body .input-group:focus-within .input-group-text {
+  border-color: #0d6efd;
+  color: #0d6efd;
+}
+
+.auth-body .input-group:focus-within .form-control {
+  border-color: #0d6efd;
+}
+
+.auth-body .btn-primary {
+  border-radius: 8px;
+  padding: .6rem 1rem;
+  letter-spacing: .02em;
+}

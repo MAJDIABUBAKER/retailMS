@@ -1,0 +1,63 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm" id="mainNavbar">
+  <div class="container-fluid">
+
+    <!-- Sidebar toggle (mobile) -->
+    <button class="btn btn-outline-light me-2 d-lg-none" id="sidebarToggle" type="button">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold" href="/dashboard">
+      <i class="bi bi-shop-window me-1"></i>
+      <%= appName %>
+    </a>
+
+    <!-- Right: notifications + user dropdown -->
+    <% if (currentUser) { %>
+    <div class="ms-auto d-flex align-items-center gap-2">
+
+      <!-- Notification bell -->
+      <a href="/notifications" class="btn btn-outline-light position-relative" title="Notifications">
+        <i class="bi bi-bell fs-5"></i>
+        <% if (unreadCount > 0) { %>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            <%= unreadCount > 99 ? '99+' : unreadCount %>
+          </span>
+        <% } %>
+      </a>
+
+      <!-- User dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center gap-2"
+                type="button" data-bs-toggle="dropdown">
+          <% if (currentUser.avatarUrl) { %>
+            <img src="<%= currentUser.avatarUrl %>" class="rounded-circle" width="28" height="28" alt="avatar" />
+          <% } else { %>
+            <span class="avatar-initials">
+              <%= currentUser.firstName[0] %><%= currentUser.lastName[0] %>
+            </span>
+          <% } %>
+          <span class="d-none d-md-inline"><%= currentUser.firstName %></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li>
+            <span class="dropdown-item-text fw-semibold text-truncate" style="max-width:200px">
+              <%= currentUser.firstName %> <%= currentUser.lastName %>
+            </span>
+            <span class="dropdown-item-text small text-muted"><%= currentUser.roleName %></span>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="/auth/profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item text-danger" href="/auth/logout">
+              <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <% } %>
+
+  </div>
+</nav>

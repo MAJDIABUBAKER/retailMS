@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Notifications | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">RetailMS</a>
+  <a href="/dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+</nav>
+
+<div class="container-fluid mt-4 px-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">
+        <i class="bi bi-bell me-2 text-primary"></i>Notifications
+      </h4>
+      <p class="text-muted small mb-0">
+        <%= notifications.filter(function(n){ return !n.isRead; }).length %> unread
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <% if (notifications.some(function(n){ return !n.isRead; })) { %>
+        <form action="/notifications/read-all" method="POST">
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-check-all me-1"></i>Mark All Read
+          </button>
+        </form>
+      <% } %>
+      <% if (notifications.length > 0) { %>
+        <form action="/notifications?_method=DELETE" method="POST"
+              onsubmit="return confirm('Clear all notifications?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Clear All
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="list-group list-group-flush">
+      <% if (notifications.length === 0) { %>
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>No notifications.
+        </div>
+      <% } else { %>
+        <% notifications.forEach(function(n) { %>
+          <div class="list-group-item <%= !n.isRead ? 'bg-primary bg-opacity-10' : '' %> px-4 py-3">
+            <div class="d-flex gap-3 align-items-start">
+              <div class="pt-1 flex-shrink-0">
+                <% if (n.type === 'low_stock') { %>
+                  <i class="bi bi-exclamation-triangle text-warning fs-4"></i>
+                <% } else if (n.type === 'new_sale') { %>
+                  <i class="bi bi-cart-check text-success fs-4"></i>
+                <% } else if (n.type === 'procurement_received') { %>
+                  <i class="bi bi-truck text-info fs-4"></i>
+                <% } else if (n.type === 'variance_alert') { %>
+                  <i class="bi bi-exclamation-octagon text-danger fs-4"></i>
+                <% } else { %>
+                  <i class="bi bi-bell text-muted fs-4"></i>
+                <% } %>
+              </div>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <span class="fw-semibold <%= !n.isRead ? '' : 'text-muted' %>">
+                    <%= n.title %>
+                  </span>
+                  <span class="text-muted small ms-3 flex-shrink-0">
+                    <%= new Date(n.createdAt).toLocaleString() %>
+                  </span>
+                </div>
+                <div class="text-muted small"><%= n.message %></div>
+              </div>
+              <div class="d-flex flex-column gap-1 flex-shrink-0">
+                <% if (!n.isRead) { %>
+                  <form action="/notifications/<%= n.id %>/read" method="POST">
+                    <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2"
+                            title="Mark read">
+                      <i class="bi bi-check2"></i>
+                    </button>
+                  </form>
+                <% } %>
+                <form action="/notifications/<%= n.id %>?_method=DELETE" method="POST">
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2"
+                          title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

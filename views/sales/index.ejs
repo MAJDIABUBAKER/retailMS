@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sales | RetailMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary px-4 d-flex justify-content-between">
+  <a class="navbar-brand fw-bold" href="/dashboard">RetailMS</a>
+  <div class="d-flex gap-2">
+    <a href="/dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+    <a href="/auth/logout" class="btn btn-outline-light btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div class="container-fluid mt-4 px-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">
+      <i class="bi bi-cart3 me-2 text-primary"></i>Sales
+    </h4>
+    <a href="/sales/new" class="btn btn-success">
+      <i class="bi bi-plus-circle me-1"></i>New Sale
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+      <form method="GET" action="/sales" class="row g-2 align-items-end">
+        <div class="col-sm-2">
+          <label class="form-label small mb-1">From</label>
+          <input type="date" class="form-control form-control-sm"
+                 name="from" value="<%= filters.from %>" />
+        </div>
+        <div class="col-sm-2">
+          <label class="form-label small mb-1">To</label>
+          <input type="date" class="form-control form-control-sm"
+                 name="to" value="<%= filters.to %>" />
+        </div>
+        <div class="col-sm-2">
+          <select class="form-select form-select-sm" name="status">
+            <option value="">All Status</option>
+            <option value="completed" <%= filters.status==='completed'?'selected':'' %>>
+              Completed
+            </option>
+            <option value="refunded" <%= filters.status==='refunded'?'selected':'' %>>
+              Refunded
+            </option>
+            <option value="void" <%= filters.status==='void'?'selected':'' %>>
+              Void
+            </option>
+          </select>
+        </div>
+        <div class="col-sm-2">
+          <select class="form-select form-select-sm" name="method">
+            <option value="">All Methods</option>
+            <option value="cash" <%= filters.method==='cash'?'selected':'' %>>Cash</option>
+            <option value="card" <%= filters.method==='card'?'selected':'' %>>Card</option>
+            <option value="mobile_money" <%= filters.method==='mobile_money'?'selected':'' %>>
+              Mobile Money
+            </option>
+          </select>
+        </div>
+        <div class="col-sm-4 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-search me-1"></i>Filter
+          </button>
+          <a href="/sales" class="btn btn-sm btn-outline-secondary">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th>Agent</th>
+              <th>Total</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (sales.length === 0) { %>
+              <tr>
+                <td colspan="8" class="text-center text-muted py-5">
+                  <i class="bi bi-receipt fs-2 d-block mb-2"></i>No sales found.
+                </td>
+              </tr>
+            <% } else { %>
+              <% sales.forEach(function(s) { %>
+                <tr>
+                  <td>
+                    <a href="/sales/<%= s.id %>"
+                       class="fw-semibold text-decoration-none">
+                      <%= s.invoiceNo %>
+                    </a>
+                  </td>
+                  <td><%= s.customerName || 'Walk-in' %></td>
+                  <td>
+                    <% if (s.salesAgent) { %>
+                      <%= s.salesAgent.firstName %> <%= s.salesAgent.lastName %>
+                    <% } else { %>
+                      —
+                    <% } %>
+                  </td>
+                  <td class="fw-bold"><%= Number(s.totalAmount).toFixed(2) %></td>
+                  <td>
+                    <span class="badge bg-light text-dark border">
+                      <%= s.paymentMethod %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge <%=
+                      s.status==='completed' ? 'bg-success' :
+                      s.status==='refunded'  ? 'bg-warning text-dark' :
+                      'bg-secondary' %>">
+                      <%= s.status %>
+                    </span>
+                  </td>
+                  <td class="text-muted small">
+                    <%= new Date(s.createdAt).toLocaleString() %>
+                  </td>
+                  <td class="text-end">
+                    <a href="/sales/<%= s.id %>"
+                       class="btn btn-sm btn-outline-info">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
